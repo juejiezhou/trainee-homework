@@ -28,7 +28,24 @@ class Handler(BaseHTTPRequestHandler):
         rows = conn.execute("SELECT id, title FROM todos").fetchall()
         self.send_json(200, [{"id": r[0], "title": r[1]} for r in rows])
 
+    def do_POST(self):
+        if urlparse(self.path).path != "/todos":
+            return self.send_json(404, {"error": "not found"})
+
+        length = int(self.headers.get("Content-Length", 0))
+        try:
+            data = json.loads(self.rfile.read(length))
+            title = data["title"]
+            if not isinstance(title, str) or not title.strip():
+                raise ValueError
+        except Exception:
+            return self.send_json(400, {"error": "bad request"})
+
+        cur = conn.execute("INSERT INTO todos (title) VALUES (?)", (title.strip(),))
+        conn.commit()
+        self.send_json(201, {"id": cur.lastrowid, "title": title.strip()})
 
 if __name__ == "__main__":
     print("http://127.0.0.1:8000")
     HTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
+
