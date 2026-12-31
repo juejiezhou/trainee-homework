@@ -22,7 +22,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-        def do_GET(self):
+    def do_GET(self):
         u = urlparse(self.path)
         if u.path != "/todos":
             return self.send_json(404, {"error": "not found"})
@@ -57,7 +57,7 @@ class Handler(BaseHTTPRequestHandler):
         conn.commit()
         self.send_json(201, {"id": cur.lastrowid, "title": title.strip()})
 
+
 if __name__ == "__main__":
     print("http://127.0.0.1:8000")
     HTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
-
